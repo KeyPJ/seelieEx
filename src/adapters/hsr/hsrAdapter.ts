@@ -91,13 +91,13 @@ export class HsrAdapter extends BaseAdapter implements GameAdapter {
         return HSR_INACTIVE_CONFIG;
     }
 
-    async getItem(key: string): Promise<any> {
-        return localforage.getItem(key);
-    }
-
-    async setItem(key: string, value: any): Promise<void> {
-        return localforage.setItem(key, value);
-    }
+    // async getItem(key: string): Promise<any> {
+    //     return localforage.getItem(key);
+    // }
+    //
+    // async setItem(key: string, value: any): Promise<void> {
+    //     return localforage.setItem(key, value);
+    // }
 
     // 1 分钟节流（避免频繁打米游社 calc/compute；独立 key 不干扰 GI 的 last-sync）；prefetched = 角色同步已拉取详情，复用跳过 list/detail
     batchUpdateInventory = async (uid: string, region: string, prefetched?: any[]) => {
