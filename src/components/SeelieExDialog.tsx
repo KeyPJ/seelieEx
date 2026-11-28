@@ -92,27 +92,25 @@ function ExDialog({onClose}: { onClose?: () => void }) {
     const [progressText, setProgressText] = useState("");
     const [syncInventory, setSyncInventory] = useState(true); // 是否同步背包库存（素材/武器/光锥），默认勾选
     const [associateWeapon, setAssociateWeapon] = useState(true); // 是否同步角色武器关联（可能影响批量规划），默认勾选
-    const panelRefs = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)];
 
     // 添加对话框根元素的引用
     const dialogRef = useRef<HTMLDivElement>(null);
 
-    // 点击外部关闭所有面板（手风琴）
+    // 点击对话框【外部】才收起面板；对话框内部点击一律不收起，
+    // 避免操作面板内容时被意外折叠（鼠标移出也不再自动折叠）
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
             if (openPanel === null) return;
             const target = e.target as Node;
-            const clickedInside = panelRefs.some(r => r.current && r.current.contains(target));
-            if (!clickedInside) setOpenPanel(null);
+            if (dialogRef.current && dialogRef.current.contains(target)) return;
+            setOpenPanel(null);
         };
         document.addEventListener("click", handleClickOutside);
         return () => document.removeEventListener("click", handleClickOutside);
     }, [openPanel]);
 
     // 添加鼠标移出事件处理函数（关闭全部）
-    const handleMouseLeave = () => {
-        setOpenPanel(null);
-    };
+    // 已移除：鼠标移出不再自动折叠，面板只由点击标题栏手动收起
 
     const handleRoleSelectChange = (idx: number) => {
         setCurrentAccount(accountList[idx]);
@@ -216,7 +214,7 @@ function ExDialog({onClose}: { onClose?: () => void }) {
         <div
             ref={dialogRef}
             className="fixed top-10 inset-x-[20%] mx-auto min-w-[50%] min-h-min rounded-md bg-slate-800/90 text-white text-center z-[1200] shadow-2xl"
-            onMouseLeave={handleMouseLeave}>
+        >
             <div className="flex items-center justify-between px-4 pt-4">
                 <h1 className="text-3xl font-bold underline text-white">SeelieEX</h1>
                 <button
@@ -228,7 +226,7 @@ function ExDialog({onClose}: { onClose?: () => void }) {
             <div className="w-full p-4">
                 <div className="w-full max-w-md p-2 mx-auto bg-purple-900/30 rounded-2xl border border-purple-700/50">
                     {/* 折叠1 - 同步（角色信息 + 素材/库存） */}
-                    <div ref={panelRefs[0]}>
+                    <div>
                         <Fold
                             title="同步"
                             isOpen={openPanel === 0}
@@ -312,7 +310,7 @@ function ExDialog({onClose}: { onClose?: () => void }) {
                     </div>
 
                     {/* 折叠2 - 规划批量操作（角色/武器稀有度勾选 + 共用激活/取消按钮） */}
-                    <div ref={panelRefs[1]}>
+                    <div>
                         <Fold
                             title="规划批量操作"
                             isOpen={openPanel === 1}
@@ -323,7 +321,7 @@ function ExDialog({onClose}: { onClose?: () => void }) {
                     </div>
 
                     {/* 折叠3 - 目标等级设置（开关 + 目标等级下拉 + 批量设置） */}
-                    <div ref={panelRefs[2]}>
+                    <div>
                         <Fold
                             title="目标等级设置"
                             isOpen={openPanel === 2}

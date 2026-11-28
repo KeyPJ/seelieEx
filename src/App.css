@@ -10,3 +10,82 @@
     margin-left: auto;
     margin-right: auto;
 }
+
+/* ------------------------------------------------------------------
+ * 自定义勾选框（修复：勾选态随页面主题变得看不见）
+ *
+ * 脚本以普通 DOM 注入页面（#seelieEx 容器，非 Shadow DOM），seelie.me 的全局 CSS
+ * 与 color-scheme 会直接作用到脚本内的原生 checkbox：页面的深色/浅色主题一换，
+ * 原生框的底色与对勾颜色跟着变，在脚本自己的深色容器（bg-slate-800）里就看不清勾选。
+ *
+ * 这里用 appearance:none 去掉原生外观、自绘边框与对勾，颜色全部写死，
+ * 不依赖页面的 color-scheme / accent-color，任何主题下勾选态都一致可见。
+ * 作用域限定 #seelieEx，不影响页面自身的 checkbox。
+ * ------------------------------------------------------------------ */
+#seelieEx input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    color-scheme: light; /* 防止页面 dark 主题影响边框/底色底色推导 */
+    box-sizing: border-box;
+    width: 1rem;
+    height: 1rem;
+    /* 只清垂直与左侧默认 margin；右侧留给调用处的 mr-2 / gap，避免覆盖布局间距 */
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    padding: 0;
+    border: 1px solid #9ca3af; /* gray-400 */
+    border-radius: 0.25rem;
+    background-color: transparent;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
+#seelieEx input[type="checkbox"]:hover {
+    border-color: #60a5fa; /* blue-400 */
+}
+
+#seelieEx input[type="checkbox"]:checked {
+    background-color: #3b82f6; /* blue-500 */
+    border-color: #3b82f6;
+}
+
+/* 勾选态对勾：固定白色，保证任何底色下都可见 */
+#seelieEx input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    width: 4px;
+    height: 8px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+#seelieEx input[type="checkbox"]:focus-visible {
+    outline: 2px solid #93c5fd; /* blue-300 */
+    outline-offset: 2px;
+}
+
+/* 半选态（部分激活）：蓝底 + 白色横杠。
+   注意 appearance:none 后浏览器不再自动绘制 indeterminate 标记，必须自己画，
+   且这些规则要放在 :checked 之后，靠顺序覆盖掉对勾。 */
+#seelieEx input[type="checkbox"]:indeterminate {
+    background-color: #3b82f6; /* blue-500 */
+    border-color: #3b82f6;
+}
+
+#seelieEx input[type="checkbox"]:indeterminate::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 7px;
+    width: 8px;
+    height: 0;
+    border: solid #ffffff;
+    border-width: 2px 0 0 0; /* 只留上边框 → 横杠 */
+    transform: none;
+}
